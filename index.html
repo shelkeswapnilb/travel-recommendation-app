@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wanderlust Compass — Travel Recommendations</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    body { background: #f4f7fa; color: #1e293b; line-height: 1.6; }
+    nav {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      background: #0f172a; color: #ffffff; padding: 14px 28px; gap: 12px;
+    }
+    .brand { font-size: 1.25rem; font-weight: bold; color: #38bdf8; text-decoration: none; }
+    .nav-links { display: flex; gap: 20px; list-style: none; }
+    .nav-links a { color: #f8fafc; text-decoration: none; font-weight: 600; cursor: pointer; }
+    .nav-links a:hover { color: #38bdf8; }
+    .search-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-bar input {
+      padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; min-width: 220px;
+    }
+    .btn {
+      padding: 8px 14px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;
+    }
+    .btn-search { background: #0284c7; color: #ffffff; }
+    .btn-clear { background: #e2e8f0; color: #0f172a; }
+    .container { max-width: 1100px; margin: 28px auto; padding: 0 20px; }
+    section { background: #ffffff; border-radius: 10px; padding: 28px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
+    h1, h2, h3 { color: #0f172a; margin-bottom: 12px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 16px; }
+    .card { border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background: #ffffff; }
+    .card img { width: 100%; height: 210px; object-fit: cover; display: block; }
+    .card-body { padding: 16px; }
+    form label { display: block; margin-top: 12px; font-weight: 600; }
+    form input, form textarea {
+      width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px;
+    }
+    form button { margin-top: 14px; background: #0284c7; color: #ffffff; }
+  </style>
+</head>
+<body>
+  <nav id="navbar">
+    <a class="brand" href="#home">Wanderlust Compass</a>
+    <ul class="nav-links">
+      <li><a href="#home" onclick="showSection('home')">Home</a></li>
+      <li><a href="#about" onclick="showSection('about')">About Us</a></li>
+      <li><a href="#contact" onclick="showSection('contact')">Contact Us</a></li>
+    </ul>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search beaches, temples, countries..." aria-label="Search destinations" />
+      <button type="button" id="searchBtn" class="btn btn-search" onclick="handleSearch()">Search</button>
+      <button type="button" id="clearBtn" class="btn btn-clear" onclick="handleClear()">Clear</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section id="home">
+      <h1>Explore Your Next Destination</h1>
+      <p>
+        Welcome to Wanderlust Compass, your interactive travel recommendation web application.
+        Discover curated beaches, historic temples, and unforgettable countries tailored to your next trip.
+      </p>
+      <div id="resultsContainer" class="cards"></div>
+    </section>
+
+    <section id="about">
+      <h2>About Us</h2>
+      <p>
+        Wanderlust Compass helps travelers plan thoughtful trips with reliable destination guides,
+        cultural context, and practical travel tips.
+      </p>
+      <h3>Team Guidelines &amp; Instructions</h3>
+      <p>
+        Team members should verify destination details, include accurate location notes,
+        and credit all photography sources before publishing updates.
+      </p>
+    </section>
+
+    <section id="contact">
+      <h2>Contact Us</h2>
+      <p>Email us at <strong>hello@wanderlustcompass.example</strong> or send a message using the form below.</p>
+      <form id="contactForm" onsubmit="handleContactSubmit(event)">
+        <label for="userName">Name</label>
+        <input type="text" id="userName" name="userName" required />
+
+        <label for="userEmail">Email</label>
+        <input type="email" id="userEmail" name="userEmail" required />
+
+        <label for="userMessage">Message</label>
+        <textarea id="userMessage" name="userMessage" rows="4" required></textarea>
+
+        <button type="submit" class="btn">Send Email</button>
+      </form>
+      <p id="contactStatus" style="margin-top: 10px;"></p>
+    </section>
+  </main>
+
+  <script>
+    const travelData = {
+      beaches: [
+        { name: "Bora Bora Lagoon Beach", image: "images/beach_bora_bora.png", description: "Crystal-clear lagoon waters and soft white sand ideal for snorkeling and relaxation." },
+        { name: "Maldives Coral Beach", image: "images/beach_maldives.png", description: "Calm tropical shoreline surrounded by turquoise waters and swaying palms." }
+      ],
+      temples: [
+        { name: "Angkor Wat Temple", image: "images/temple_angkor_wat.png", description: "Iconic temple complex known for intricate carvings and sunrise views." },
+        { name: "Fushimi Inari Shrine", image: "images/temple_fushimi_inari.png", description: "Famous hillside shrine in Kyoto lined with thousands of vibrant torii gates." }
+      ],
+      countries: [
+        { name: "Japan", image: "images/country_japan.png", description: "A blend of modern cities, serene shrines, alpine scenery, and regional cuisine." },
+        { name: "Italy", image: "images/country_italy.png", description: "Rich history, coastal towns, art, and food across diverse regions." }
+      ]
+    };
+
+    function renderCards(items) {
+      const container = document.getElementById("resultsContainer");
+      if (!items.length) {
+        container.innerHTML = "<p>No matching recommendations found. Try searching for beach, temple, or country.</p>";
+        return;
+      }
+      container.innerHTML = items.map(item => `
+        <article class="card">
+          <img src="${item.image}" alt="${item.name}" />
+          <div class="card-body">
+            <h3>${item.name}</h3>
+            <p>${item.description}</p>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function handleSearch() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      document.getElementById("home").scrollIntoView({ behavior: "smooth" });
+      if (q.includes("beach")) {
+        renderCards(travelData.beaches);
+      } else if (q.includes("temple")) {
+        renderCards(travelData.temples);
+      } else if (q.includes("countr")) {
+        renderCards(travelData.countries);
+      } else if (!q) {
+        renderCards([...travelData.beaches, ...travelData.temples, ...travelData.countries]);
+      } else {
+        const matches = [...travelData.beaches, ...travelData.temples, ...travelData.countries]
+          .filter(d => d.name.toLowerCase().includes(q) || d.description.toLowerCase().includes(q));
+        renderCards(matches);
+      }
+    }
+
+    function handleClear() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("resultsContainer").innerHTML = "";
+    }
+
+    function showSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      document.getElementById("contactStatus").textContent = "Thank you! Your email inquiry has been recorded.";
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>
